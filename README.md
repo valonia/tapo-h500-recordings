@@ -202,7 +202,7 @@ time-limited URL, so the card also works remotely. The card follows Home Assista
 
 ## Credits
 
-The hub protocol code in [`h500lib/`](h500lib) comes from
+The hub protocol code in [`h500lib/`](tapo_h500_recordings/app/h500lib) comes from
 [Sujeom/tapo-h500-local-recordings](https://github.com/Sujeom/tapo-h500-local-recordings) (MIT).
 That project reverse engineered the H500's search and download protocol and documented it in detail.
 It is a full Home Assistant integration. This repository is a small stand-alone service built on the
@@ -212,4 +212,4 @@ Not affiliated with TP-Link.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). `h500lib/` keeps its own MIT license: [h500lib/LICENSE](h500lib/LICENSE).
+MIT, see [LICENSE](LICENSE). `h500lib/` keeps its own MIT license: [h500lib/LICENSE](tapo_h500_recordings/app/h500lib/LICENSE).
