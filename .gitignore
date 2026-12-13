@@ -1,4 +1,2 @@
-.env
-recordings/
 __pycache__/
 *.pyc
