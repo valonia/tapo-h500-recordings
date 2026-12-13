@@ -1,5 +1,17 @@
 # Tapo H500 Recordings for Home Assistant
 
+> [!NOTE]
+> **Looking for the full-featured option?** [Sujeom/tapo-h500-local-recordings](https://github.com/Sujeom/tapo-h500-local-recordings)
+> is a complete H500 integration, with a calendar, face naming, notifications, hub controls and
+> eight dashboard cards. This add-on builds on its protocol work.
+>
+> This add-on is a small alternative for one situation. That integration currently pins an older
+> `pytapo` than [Tapo: Cameras Control](https://github.com/JurajNyiri/HomeAssistant-Tapo-Control),
+> so the two can't run in the same Home Assistant
+> ([issue #6](https://github.com/Sujeom/tapo-h500-local-recordings/issues/6)). This add-on runs in its
+> own container, so it works alongside Tapo: Cameras Control. If you don't use Tapo: Cameras Control,
+> the integration above is probably the better choice.
+
 A Home Assistant add-on that copies the recordings stored on a **Tapo H500 HomeBase** into Home
 Assistant's media folder as mp4 files with thumbnails, entirely over your LAN. Each clip is labelled
 with what the hub detected. A dashboard card lists the latest events and plays them inline.
