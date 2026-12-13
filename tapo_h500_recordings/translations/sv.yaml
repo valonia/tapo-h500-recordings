@@ -1,0 +1,30 @@
+configuration:
+  hub_host:
+    name: H500:s IP-adress
+    description: Hubbens IP-adress. Ge den en fast adress i routern.
+  password:
+    name: Tapo-lösenord
+    description: Lösenordet till ditt Tapo-konto. Hubbens lokala användarnamn är alltid "admin".
+  language:
+    name: Språk
+    description: Språk för händelsetyper och sensorns namn.
+  folder:
+    name: Mapp
+    description: Mapp under /media där inspelningarna sparas.
+  sensor:
+    name: Sensor
+    description: Sensor som får de senaste händelserna (för dashboardkortet och automationer).
+  cameras:
+    name: Kameror
+    description: Bara dessa kameror (namn som i Tapo-appen). Lämna tomt för alla.
+  poll_seconds:
+    name: Kontrollintervall
+    description: Sekunder mellan kontrollerna efter nya klipp.
+  backfill_hours:
+    name: Första hämtningen
+    description: Hur många timmar bakåt som hämtas första gången tillägget startar.
+  retention_days:
+    name: Spara dagar
+    description: Inspelningar äldre än så tas bort från mappen (aldrig från hubben).
+  log_level:
+    name: Loggnivå

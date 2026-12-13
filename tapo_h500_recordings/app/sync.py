@@ -28,6 +28,34 @@ from h500lib.api import H500Client, is_auth_failure
 from h500lib.clips import detection_types, end_of, start_of
 
 
+def apply_addon_options() -> None:
+    """When running as a Home Assistant add-on, turn /data/options.json into settings."""
+    options_file = Path("/data/options.json")
+    if not (options_file.exists() and os.environ.get("SUPERVISOR_TOKEN")):
+        return
+    opts = json.loads(options_file.read_text())
+    mapping = {
+        "hub_host": "HUB_HOST", "password": "TAPO_PASSWORD", "language": "LANGUAGE",
+        "poll_seconds": "POLL_SECONDS", "backfill_hours": "BACKFILL_HOURS",
+        "retention_days": "RETENTION_DAYS", "log_level": "LOG_LEVEL",
+    }
+    for key, name in mapping.items():
+        if opts.get(key) not in (None, ""):
+            os.environ[name] = str(opts[key])
+    if opts.get("cameras"):
+        os.environ["CAMERAS"] = ",".join(opts["cameras"])
+    folder = str(opts.get("folder") or "tapo_h500").strip("/")
+    os.environ.setdefault("OUT_DIR", f"/media/{folder}")
+    os.environ.setdefault("HA_MEDIA_PREFIX", f"media-source://media_source/local/{folder}")
+    os.environ.setdefault("HA_URL", "http://supervisor/core")
+    os.environ.setdefault("HA_TOKEN", os.environ["SUPERVISOR_TOKEN"])
+    if opts.get("sensor"):
+        os.environ["HA_SENSOR"] = str(opts["sensor"])
+
+
+apply_addon_options()
+
+
 def env(name: str, default: str = "") -> str:
     return os.environ.get(name, default).strip()
 
@@ -273,6 +301,8 @@ class Syncer:
         if not HUB:
             raise SystemExit("HUB_HOST is not set")
         OUT.mkdir(parents=True, exist_ok=True)
+        log.info("Hub %s, saving to %s, keeping %d days%s", HUB, OUT, KEEP_DAYS,
+                 f", sensor {HA_SENSOR}" if HA_URL and secret("HA_TOKEN") else "")
         backoff = 0
         last_cleanup = 0.0
         last_publish = 0.0

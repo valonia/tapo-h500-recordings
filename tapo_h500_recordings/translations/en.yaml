@@ -1,0 +1,30 @@
+configuration:
+  hub_host:
+    name: H500 IP address
+    description: The hub's IP address. Give it a fixed address in your router.
+  password:
+    name: Tapo password
+    description: The password of your Tapo account. The hub's local username is always "admin".
+  language:
+    name: Language
+    description: Language for event labels and the sensor name.
+  folder:
+    name: Folder
+    description: Folder under /media where the recordings are saved.
+  sensor:
+    name: Sensor
+    description: Sensor that receives the latest events (for the dashboard card and automations).
+  cameras:
+    name: Cameras
+    description: Only these cameras (names as in the Tapo app). Leave empty for all.
+  poll_seconds:
+    name: Check interval
+    description: Seconds between checks for new clips.
+  backfill_hours:
+    name: First fetch
+    description: How many hours back to fetch the first time the add-on starts.
+  retention_days:
+    name: Keep days
+    description: Recordings older than this are deleted from the folder (never from the hub).
+  log_level:
+    name: Log level

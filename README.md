@@ -1,8 +1,8 @@
 # tapo-h500-recordings
 
 Copies the recordings stored on a **Tapo H500 HomeBase** to a normal folder, as mp4 files with
-thumbnails, entirely over your LAN. It also includes an optional Home Assistant sensor and a dashboard
-card that lists the latest events and plays them inline.
+thumbnails, entirely over your LAN. It runs as a Home Assistant add-on, in Docker, or as a plain Python script, and it includes an
+optional Home Assistant sensor and a dashboard card that lists the latest events and plays them inline.
 
 The H500 keeps its cameras' recordings on its own disk, and normally the only way to watch them is the
 Tapo app. Home Assistant integrations such as Tapo: Cameras Control ask the *camera* for recordings,
@@ -36,15 +36,30 @@ recordings/
 ## Requirements
 
 - A Tapo H500 HomeBase, with the cameras recording to its disk.
-- Docker on a machine in the same network.
 - The password of your Tapo account. The hub's local username is `admin`.
 - **Third-Party Compatibility** turned on in the Tapo app (Me → Tapo Lab → Third-Party Compatibility).
+- A fixed IP address for the H500 (set it in your router).
 
 **Tested with:** an H500 on firmware 1.3.20 with C510W, C410 and C120 cameras, and TD21 doorbells (by
 the upstream project). Other firmware versions may behave differently. Please open an issue if yours
 does.
 
-## Install
+There are three ways to run it. Pick one.
+
+## Option 1: Home Assistant add-on (Home Assistant OS / Supervised)
+
+[![Add repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fvalonia%2Ftapo-h500-recordings)
+
+1. Click the button above. You can also go to **Settings → Add-ons → Add-on Store → ⋮ → Repositories**
+   and add `https://github.com/valonia/tapo-h500-recordings`.
+2. Install **Tapo H500 Recordings**.
+3. Under **Configuration**, enter the hub's IP address and your Tapo password.
+4. Start the add-on and watch the **Log** tab.
+
+The clips appear under **Media → My media → tapo_h500**, and `sensor.camera_events` is updated
+automatically. You don't need a token. Add the card as described in [The card](#3-the-card).
+
+## Option 2: Docker
 
 ```bash
 git clone https://github.com/valonia/tapo-h500-recordings.git
@@ -54,7 +69,53 @@ docker compose up -d --build
 docker compose logs -f
 ```
 
-The first log lines list the cameras the hub knows about, followed by every clip it saves:
+If you would rather not keep the password in `.env`, `TAPO_PASSWORD_FILE` can point to a file that
+contains only the password. A Docker secret works for this.
+
+## Option 3: Without Docker
+
+It is a plain Python script that needs Python 3.11 or newer, ffmpeg, and `pytapo` version 3.4.18.
+
+```bash
+git clone https://github.com/valonia/tapo-h500-recordings.git
+cd tapo-h500-recordings/tapo_h500_recordings/app
+python3 -m venv .venv
+.venv/bin/pip install pytapo==3.4.18
+sudo apt install ffmpeg        # or: brew install ffmpeg / winget install ffmpeg
+HUB_HOST=192.168.1.50 TAPO_PASSWORD='…' OUT_DIR=$HOME/recordings TZ=Europe/Stockholm \
+  .venv/bin/python sync.py
+```
+
+On Windows the venv paths are `.venv\Scripts\pip` and `.venv\Scripts\python`. Set the variables
+with `set` (cmd) or `$env:NAME = "value"` (PowerShell).
+
+To start it automatically on Linux, create a systemd service, for example
+`/etc/systemd/system/tapo-h500-recordings.service`:
+
+```ini
+[Unit]
+Description=Tapo H500 recordings sync
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/tapo-h500-recordings/tapo_h500_recordings/app
+EnvironmentFile=/opt/tapo-h500-recordings/.env
+ExecStart=/opt/tapo-h500-recordings/tapo_h500_recordings/app/.venv/bin/python -u sync.py
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Then run `sudo systemctl enable --now tapo-h500-recordings` and follow the log with
+`journalctl -u tapo-h500-recordings -f`. In the `.env` file, set `OUT_DIR` to a real folder, such as
+`/srv/recordings`.
+
+## What the log looks like
+
+The first lines list the cameras the hub knows about, followed by every clip it saves:
 
 ```
 INFO Logged in to H500 (1.3.20 Build 20260605 rel.62028)
@@ -64,10 +125,9 @@ INFO Saved Driveway 2026-12-13 18:38:07 (Motion, 21 s, downloaded in 3.5 s)
 
 Once it has caught up it is quiet until a new clip arrives.
 
-If you would rather not keep the password in `.env`, `TAPO_PASSWORD_FILE` can point to a file that
-contains only the password. A Docker secret works for this.
+## Settings (Docker and stand-alone)
 
-## Settings
+The add-on has the same settings on its **Configuration** tab.
 
 | Variable | Default | |
 | --- | --- | --- |
@@ -84,7 +144,9 @@ contains only the password. A Docker secret works for this.
 | `OUT_DIR` | `/recordings` | Folder inside the container. |
 | `LATEST_DIR` | `$OUT_DIR/_latest` | Newest thumbnail per camera. |
 
-## Home Assistant (optional)
+## Home Assistant with Docker or stand-alone (optional)
+
+The add-on does steps 1 and 2 for you. Only the card (step 3) is needed.
 
 ### 1. Let Home Assistant see the folder
 
