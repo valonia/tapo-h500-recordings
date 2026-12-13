@@ -1,0 +1,9 @@
+services:
+  tapo-h500-recordings:
+    build: .
+    container_name: tapo-h500-recordings
+    restart: unless-stopped
+    network_mode: host
+    env_file: .env
+    volumes:
+      - ./recordings:/recordings
